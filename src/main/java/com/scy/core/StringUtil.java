@@ -3,6 +3,7 @@ package com.scy.core;
 import com.google.common.base.Joiner;
 import com.google.common.base.Splitter;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -78,27 +79,27 @@ public class StringUtil {
     }
 
     public static String replace(String text, String searchString, String replacement) {
-        return StringUtils.replace(text, searchString, replacement);
+        return Strings.CS.replace(text, searchString, replacement);
     }
 
     public static String replaceIgnoreCase(String text, String searchString, String replacement) {
-        return StringUtils.replaceIgnoreCase(text, searchString, replacement);
+        return Strings.CI.replace(text, searchString, replacement);
     }
 
     public static String removeStart(String str, String remove) {
-        return StringUtils.removeStart(str, remove);
+        return Strings.CS.removeStart(str, remove);
     }
 
     public static String removeStartIgnoreCase(String str, String remove) {
-        return StringUtils.removeStartIgnoreCase(str, remove);
+        return Strings.CI.removeStart(str, remove);
     }
 
     public static String removeEnd(String str, String remove) {
-        return StringUtils.removeEnd(str, remove);
+        return Strings.CS.removeEnd(str, remove);
     }
 
     public static String removeEndIgnoreCase(String str, String remove) {
-        return StringUtils.removeEndIgnoreCase(str, remove);
+        return Strings.CI.removeEnd(str, remove);
     }
 
     public static boolean isNumber(String str) {

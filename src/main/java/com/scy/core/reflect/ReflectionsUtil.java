@@ -8,8 +8,10 @@ import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
+import org.springframework.aop.framework.Advised;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.lang.Nullable;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.Assert;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.annotation.Annotation;
@@ -74,21 +76,50 @@ public class ReflectionsUtil {
     }
 
     public static void setField(Object targetObject, String name, @Nullable Object value) {
-        ReflectionTestUtils.setField(targetObject, name, value);
+        Object target = unwrapProxy(targetObject);
+        ReflectionUtils.setField(accessibleField(target.getClass(), name), target, value);
     }
 
     public static void setField(Class<?> targetClass, String name, @Nullable Object value) {
-        ReflectionTestUtils.setField(targetClass, name, value);
+        ReflectionUtils.setField(accessibleField(targetClass, name), null, value);
     }
 
     @Nullable
     public static Object getField(Object targetObject, String name) {
-        return ReflectionTestUtils.getField(targetObject, name);
+        Object target = unwrapProxy(targetObject);
+        return ReflectionUtils.getField(accessibleField(target.getClass(), name), target);
     }
 
     @Nullable
     public static Object getField(Class<?> targetClass, String name) {
-        return ReflectionTestUtils.getField(targetClass, name);
+        return ReflectionUtils.getField(accessibleField(targetClass, name), null);
+    }
+
+    private static Field accessibleField(Class<?> targetClass, String name) {
+        Field field = ReflectionUtils.findField(targetClass, name);
+        if (field == null) {
+            throw new IllegalArgumentException("Could not find field '" + name + "' on " + targetClass.getName());
+        }
+        ReflectionUtils.makeAccessible(field);
+        return field;
+    }
+
+    // 字段可能声明在被代理对象的父类上，需要先取到实际对象。
+    private static Object unwrapProxy(Object target) {
+        Assert.notNull(target, "Target object must not be null");
+        while (target instanceof Advised && AopUtils.isAopProxy(target)) {
+            Object nested;
+            try {
+                nested = ApplicationContextUtil.getTarget(target);
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to unwrap proxied object", e);
+            }
+            if (nested == null || nested == target) {
+                break;
+            }
+            target = nested;
+        }
+        return target;
     }
 
     public static <T> Constructor<T> accessibleConstructor(Class<T> clazz, Class<?>... parameterTypes) throws NoSuchMethodException {
