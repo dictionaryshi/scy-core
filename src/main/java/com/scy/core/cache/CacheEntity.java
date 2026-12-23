@@ -4,8 +4,8 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 
+import java.time.Duration;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 /**
@@ -47,8 +47,8 @@ public class CacheEntity<K, V> {
     public void init() {
         cache = CacheBuilder.newBuilder()
                 // refreshTimeSec要小于expireTimeSec
-                .refreshAfterWrite(refreshTimeSec, TimeUnit.SECONDS)
-                .expireAfterWrite(expireTimeSec, TimeUnit.SECONDS)
+                .refreshAfterWrite(Duration.ofSeconds(refreshTimeSec))
+                .expireAfterWrite(Duration.ofSeconds(expireTimeSec))
                 .initialCapacity(initialCapacity)
                 .maximumSize(maximumSize)
                 .recordStats()
